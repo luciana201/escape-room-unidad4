@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Sala 2</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Sala 2: La biblioteca</h1>
+  <p id="mensaje">Busca pistas en los objetos de la sala.</p>
+
+  <div>
+    <button class="objeto" data-objeto="libro">Libro</button>
+    <button class="objeto" data-objeto="reloj">Reloj</button>
+    <button class="objeto" data-objeto="cuadro">Cuadro</button>
+  </div>
+
+  <h3>Pistas encontradas:</h3>
+  <ul id="lista" style="list-style:none; padding:0;"></ul>
+
+  <input type="text" id="codigo" placeholder="Código de la puerta">
+  <button id="abrir">Abrir puerta</button>
+
+  <script src="sala2.js"></script>
+</body>
+</html>
