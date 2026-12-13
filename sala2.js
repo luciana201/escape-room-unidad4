@@ -1,61 +1,64 @@
-// MAP: objeto -> pista
-const pistas = new Map([
-  ["libro", "3"],
-  ["reloj", "9"],
-  ["cuadro", "1"]
-]);
+const objetos = [
+  { id: 1, nombre: "Libro", valor: 3, color: "rojo" },
+  { id: 2, nombre: "Reloj", valor: 5, color: "azul" },
+  { id: 3, nombre: "Llave", valor: 2, color: "verde" },
+  { id: 4, nombre: "Lámpara", valor: 4, color: "rojo" }
+];
 
-// SET: objetos ya revisados (no admite repetidos)
-const encontradas = new Set();
+const pistas = new Map();   // nombre -> valor
+const colores = new Set();  // colores sin repetir
 
+const contenedor = document.getElementById("objetos");
+const lista = document.getElementById("listaPistas");
+const coloresP = document.getElementById("colores");
 const mensaje = document.getElementById("mensaje");
-const lista = document.getElementById("lista");
-const input = document.getElementById("codigo");
-const botonAbrir = document.getElementById("abrir");
 
-// Array.from convierte los botones (NodeList) en un Array
-const botonesObjeto = Array.from(document.querySelectorAll(".objeto"));
+// SPREAD: copia del array para ordenarlo sin tocar el original
+const ordenados = [...objetos].sort((a, b) => a.nombre.localeCompare(b.nombre));
 
-botonesObjeto.forEach((boton) => {
-  boton.addEventListener("click", () => {
-    const objeto = boton.dataset.objeto;
-    encontradas.add(objeto);
-    mensaje.textContent = `Has revisado el ${objeto}.`;
-    mostrarPistas();
-  });
+// forEach + DESESTRUCTURACIÓN en los parámetros
+ordenados.forEach(({ id, nombre }) => {
+  const btn = document.createElement("button");
+  btn.textContent = nombre;
+  btn.addEventListener("click", () => inspeccionar(id));
+  contenedor.appendChild(btn);
 });
 
-function mostrarPistas() {
-  // DESESTRUCTURACIÓN de cada entrada [clave, valor] del Map
-  // MÉTODOS DE ARRAY: filter + map
-  const textos = Array.from(pistas.entries())
-    .filter(([objeto]) => encontradas.has(objeto))
-    .map(([objeto, valor]) => `${objeto}: ${valor}`);
-
-  lista.innerHTML = textos.map((t) => `<li>${t}</li>`).join("");
+function inspeccionar(id) {
+  const objeto = objetos.find(o => o.id === id);      // find
+  const { nombre, valor, color } = objeto;            // desestructuración
+  pistas.set(nombre, valor);                          // Map
+  colores.add(color);                                 // Set (ignora repetidos)
+  mostrarPistas();
 }
 
-botonAbrir.addEventListener("click", () => {
-  // SPREAD: convertimos las claves del Map en array
-  const todosLosObjetos = [...pistas.keys()];
+function mostrarPistas() {
+  // Array.from convierte el Map y el Set en arrays
+  const entradas = Array.from(pistas.entries());
+  lista.innerHTML = entradas
+    .map(([nombre, valor]) => `<li>${nombre}: ${valor}</li>`)  // map
+    .join("");
+  coloresP.textContent = `Colores distintos: ${Array.from(colores).join(", ")}`;
+}
 
-  // MÉTODO DE ARRAY: every
-  const todasEncontradas = todosLosObjetos.every((o) => encontradas.has(o));
+// filter + reduce: suma de los valores mayores que 2 (3 + 5 + 4 = 12)
+const codigoCorrecto = objetos
+  .filter(o => o.valor > 2)
+  .reduce((suma, o) => suma + o.valor, 0);
 
-  if (!todasEncontradas) {
-    mensaje.textContent = "Aún te faltan pistas por encontrar.";
-    return;
-  }
-
-  // Array.from para obtener los valores y formar el código
-  const codigoCorrecto = Array.from(pistas.values()).join("");
-
-  if (input.value === codigoCorrecto) {
-    mensaje.textContent = "¡Puerta abierta! Pasando a la sala 3...";
-    setTimeout(() => {
+document.getElementById("btnAbrir").addEventListener("click", () => {
+  try {
+    const texto = document.getElementById("codigo").value.trim();
+    const intento = Number(texto);
+    if (texto === "" || isNaN(intento)) {
+      throw new Error("Escribe un número válido");
+    }
+    if (intento === codigoCorrecto) {
       window.location.href = "sala3.html";
-    }, 1500);
-  } else {
-    mensaje.textContent = "Código incorrecto.";
+    } else {
+      mensaje.textContent = "Código incorrecto";
+    }
+  } catch (error) {
+    mensaje.textContent = error.message;
   }
 });
