@@ -1,19 +1,20 @@
-import { Objeto, Cofre } from "./clases.js";
+import { Pieza } from "./Pieza.js";
+import { PiezaEspecial } from "./PiezaEspecial.js";
 
-const llave = new Objeto("Llave dorada", "x");
-const cofre = new Cofre("final", "ESCAPE", "¡Has escapado! 🎉");
+const llave = new Pieza("Llave dorada", 10);
+const mapa = new Pieza("Mapa viejo", 5);
+const cofre = new PiezaEspecial("Cofre final", 50, "ERBIL");
 
 const info = document.getElementById("info");
 const mensaje = document.getElementById("mensaje");
 
-function actualizarInfo() {
-  info.textContent = `${llave.describir()} | ${cofre.describir()} | Objetos creados: ${Objeto.contar()}`;
-}
-actualizarInfo();
+info.textContent = `Piezas creadas: ${Pieza.contarPiezas()} | Valor del cofre: ${cofre.valor}`;
 
 document.getElementById("btnAbrir").addEventListener("click", () => {
   const intento = document.getElementById("palabra").value.trim().toUpperCase();
-  const premio = cofre.abrir(intento);
-  mensaje.textContent = premio ?? "Palabra incorrecta";
-  actualizarInfo();
+  if (intento === cofre.revelar()) {
+    mensaje.textContent = "¡Has escapado de las tres salas!";
+  } else {
+    mensaje.textContent = "Palabra incorrecta";
+  }
 });
